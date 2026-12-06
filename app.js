@@ -53,16 +53,10 @@ function fmtDate(value) {
 }
 
 function currentWeek() {
-  const d = new Date();
-  d.setHours(0,0,0,0);
-  const diff = (d.getDay() - 2 + 7) % 7;
-
-  const start = new Date(d);
-  start.setDate(d.getDate() - diff);
-
+  const startKey = statsWeekStart();
+  const start = new Date(startKey + 'T00:00:00');
   const end = new Date(start);
-  end.setDate(start.getDate() + 6);
-
+  end.setDate(start.getDate() + (startKey === '2026-12-29' ? 13 : 6));
   return {start, end};
 }
 
@@ -466,6 +460,8 @@ function statsWeekStart() {
   }).formatToParts(new Date());
   const part = type => parts.find(p => p.type === type).value;
   const date = new Date(Date.UTC(+part('year'), +part('month') - 1, +part('day')));
+  const day = date.toISOString().slice(0, 10);
+  if (day >= '2026-12-29' && day <= '2027-01-11') return '2026-12-29';
   date.setUTCDate(date.getUTCDate() - (date.getUTCDay() - 2 + 7) % 7);
   return date.toISOString().slice(0, 10);
 }
